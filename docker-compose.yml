@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  # Base de données MySQL
+  db:
+    image: mysql:8.0
+    container_name: applytrack_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: candidatures
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
+      - db_data:/var/lib/mysql
+    networks:
+      - applytrack_network
+
+  # API Node.js
+  api:
+    build: .
+    container_name: applytrack_api
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: candidatures
+      PORT: 3000
+    depends_on:
+      - db
+    networks:
+      - applytrack_network
+
+volumes:
+  db_data:
+
+networks:
+  applytrack_network:
+    driver: bridge
